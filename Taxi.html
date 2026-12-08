@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>的士收費計算機</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif;
+    background: #000;
+    margin: 0;
+    padding: 12px;
+    color: #fff;
+    font-size: 16px;
+  }
+  .card {
+    background: #1c1c1e;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .display {
+    font-size: 42px;
+    font-weight: bold;
+    text-align: right;
+    padding: 14px;
+    background: #2c2c2e;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    min-height: 70px;
+  }
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .keypad button {
+    background: #2c2c2e;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 26px;
+    font-weight: 500;
+    padding: 16px 0;
+  }
+  .keypad button:active { background: #3a3a3c; }
+  .keypad .wide { grid-column: span 2; }
+  .keypad .func { background: #48484a; font-size: 18px; }
+  .rates, .tunnels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .rates button, .tunnels button, .stepper button, .action-btn, .time-btn, .export-btn, .import-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 8px;
+    font-size: 15px;
+    font-weight: 600;
+    background: #2c2c2e;
+    color: white;
+  }
+  .rates button.active, .tunnels button.active, .time-btn.active {
+    background: #0a84ff;
+  }
+  .steppers {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .stepper {
+    flex: 1;
+    background: #2c2c2e;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stepper .label { font-size: 13px; color: #8e8e93; margin-bottom: 6px; }
+  .stepper .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    font-size: 22px;
+    font-weight: bold;
+  }
+  .stepper button {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    font-size: 22px;
+    padding: 0;
+    background: #3a3a3c;
+  }
+  .total {
+    font-size: 48px;
+    font-weight: 800;
+    text-align: center;
+    color: #30d158;
+    margin: 6px 0 12px;
+  }
+  .action-btn {
+    background: #0a84ff;
+    width: 100%;
+    font-size: 17px;
+    padding: 14px;
+    margin-top: 4px;
+  }
+  .action-btn:disabled { background: #3a3a3c; color: #8e8e93; }
+  .time-selector {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .time-btn { flex: 1; font-size: 14px; padding: 10px 4px; }
+  .summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 18px;
+    font-weight: bold;
+  }
+  .summary .amount { color: #30d158; }
+  .past-entry {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .past-entry input {
+    flex: 1;
+    background: #2c2c2e;
+    border: none;
+    color: white;
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 15px;
+  }
+  .export-row {
+    display: flex;
+    gap: 10px;
+  }
+  .export-btn {
+    flex: 1;
+    background: #30d158;
+    color: black;
+    font-weight: 700;
+    padding: 14px;
+  }
+  .import-btn {
+    flex: 1;
+    background: #ff9f0a;
+    color: black;
+    font-weight: 700;
+    padding: 14px;
+  }
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .nav button {
+    background: none;
+    border: none;
+    color: #0a84ff;
+    font-size: 17px;
+    font-weight: 500;
+  }
+  .hidden { display: none; }
+  .calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 18px;
+    font-weight: bold;
+  }
+  .calendar-header button {
+    background: #2c2c2e;
+    border: none;
+    color: white;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 16px;
+  }
+  .month-total {
+    text-align: center;
+    color: #30d158;
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+  }
+  .cal-day-name { color: #8e8e93; font-size: 12px; padding: 6px 0; }
+  .cal-day {
+    background: #2c2c2e;
+    border-radius: 8px;
+    padding: 8px 2px;
+    min-height: 52px;
+    font-size: 14px;
+  }
+  .cal-day.has-income { background: #1c3a28; }
+  .cal-day .income {
+    font-size: 11px;
+    color: #30d158;
+    margin-top: 2px;
+  }
+  .cal-day.selected { outline: 2px solid #0a84ff; }
+  .day-records { margin-top: 12px; }
+  .record-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #3a3a3c;
+  }
+  .delete-btn {
+    background: #ff453a;
+    border: none;
+    color: white;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  #importFile { display: none; }
+</style>
+</head>
+<body>
+
+<div id="main">
+  <div class="nav">
+    <button onclick="showHistory()">歷史</button>
+    <button onclick="resetCurrent()">重設</button>
+  </div>
+
+  <div class="card">
+    <div class="display" id="display">0</div>
+
+    <div class="keypad">
+      <button onclick="inputDigit('7')">7</button>
+      <button onclick="inputDigit('8')">8</button>
+      <button onclick="inputDigit('9')">9</button>
+      <button onclick="inputDigit('4')">4</button>
+      <button onclick="inputDigit('5')">5</button>
+      <button onclick="inputDigit('6')">6</button>
+      <button onclick="inputDigit('1')">1</button>
+      <button onclick="inputDigit('2')">2</button>
+      <button onclick="inputDigit('3')">3</button>
+      <button onclick="inputDigit('.')">.</button>
+      <button onclick="inputDigit('0')">0</button>
+      <button class="func" onclick="backspace()">⌫</button>
+      <button class="func wide" onclick="clearInput()">清除</button>
+    </div>
+
+    <div class="rates">
+      <button class="active" data-rate="1" data-type="normal" onclick="setRate(1, 'normal', this)">正價</button>
+      <button data-rate="0.9" data-type="normal" onclick="setRate(0.9, 'normal', this)">9折</button>
+      <button data-rate="0.85" data-type="normal" onclick="setRate(0.85, 'normal', this)">85折</button>
+      <button data-rate="1" data-type="uber" onclick="setRate(1, 'uber', this)">UBER</button>
+      <button data-rate="1" data-type="other" onclick="setRate(1, 'other', this)">其他</button>
+    </div>
+
+    <div class="tunnels" id="tunnelButtons"></div>
+
+    <div class="steppers">
+      <div class="stepper">
+        <div class="label">寵物 $5</div>
+        <div class="controls">
+          <button onclick="changeCount('pets', -1)">−</button>
+          <span id="pets">0</span>
+          <button onclick="changeCount('pets', 1)">+</button>
+        </div>
+      </div>
+      <div class="stepper">
+        <div class="label">行李 $6</div>
+        <div class="controls">
+          <button onclick="changeCount('luggage', -1)">−</button>
+          <span id="luggage">0</span>
+          <button onclick="changeCount('luggage', 1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="past-entry">
+      <input type="date" id="customDate">
+      <input type="time" id="customTime">
+    </div>
+
+    <div class="total" id="grandTotal">$0.0</div>
+    <button class="action-btn" id="addBtn" onclick="addRecord()" disabled>加入紀錄</button>
+  </div>
+
+  <div class="card">
+    <div class="time-selector">
+      <button class="time-btn active" onclick="setTimeRange('full', this)">全日</button>
+      <button class="time-btn" onclick="setTimeRange('day', this)">05:00–17:00</button>
+      <button class="time-btn" onclick="setTimeRange('night', this)">17:00–05:00</button>
+    </div>
+    <div class="summary">
+      <span id="rangeLabel">今日全日</span>
+      <span class="amount" id="todayTotal">$0.0</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="export-row">
+      <button class="export-btn" onclick="exportData()">匯出</button>
+      <button class="import-btn" onclick="document.getElementById('importFile').click()">匯入</button>
+      <input type="file" id="importFile" accept=".json" onchange="importData(event)">
+    </div>
+  </div>
+</div>
+
+<div id="history" class="hidden">
+  <div class="nav">
+    <button onclick="showMain()">返回</button>
+  </div>
+  <div class="calendar-header">
+    <button onclick="changeMonth(-1)">◀</button>
+    <span id="calTitle"></span>
+    <button onclick="changeMonth(1)">▶</button>
+  </div>
+  <div class="month-total" id="monthTotal"></div>
+  <div class="calendar-grid" id="calendarGrid"></div>
+  <div class="day-records" id="dayRecords"></div>
+</div>
+
+<script>
+const TUNNELS = [
+  { id: 'harbour_single', name: '過海隧道（單程）', fee: 25 },
+  { id: 'harbour_return', name: '過海隧道（來回）', fee: 50 },
+  { id: 'tailam', name: '大欖隧道', fee: 28 },
+  { id: 'tates', name: '大老山隧道', fee: 20 },
+  { id: 'eight', name: '$8隧道', fee: 8 }
+];
+
+let state = {
+  meterStr: '0',
+  rate: 1,
+  type: 'normal',
+  tunnels: {},
+  pets: 0,
+  luggage: 0
+};
+
+let records = JSON.parse(localStorage.getItem('taxiRecords') || '[]');
+let currentTimeRange = 'full';
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let selectedDate = null;
+
+function init() {
+  const container = document.getElementById('tunnelButtons');
+  TUNNELS.forEach(t => {
+    const btn = document.createElement('button');
+    btn.textContent = t.name;
+    btn.dataset.id = t.id;
+    btn.onclick = () => toggleTunnel(t.id, btn);
+    container.appendChild(btn);
+  });
+
+  const now = new Date();
+  document.getElementById('customDate').value = now.toISOString().slice(0, 10);
+  document.getElementById('customTime').value = now.toTimeString().slice(0, 5);
+
+  updateDisplay();
+  render();
+}
+
+function inputDigit(d) {
+  if (d === '.') {
+    if (state.meterStr.includes('.')) return;
+    if (state.meterStr === '0') state.meterStr = '0.';
+    else state.meterStr += '.';
+  } else {
+    if (state.meterStr === '0') state.meterStr = d;
+    else state.meterStr += d;
+  }
+  updateDisplay();
+  render();
+}
+
+function backspace() {
+  state.meterStr = state.meterStr.slice(0, -1);
+  if (state.meterStr === '' || state.meterStr === '.') state.meterStr = '0';
+  updateDisplay();
+  render();
+}
+
+function clearInput() {
+  state.meterStr = '0';
+  updateDisplay();
+  render();
+}
+
+function updateDisplay() {
+  document.getElementById('display').textContent = state.meterStr;
+}
+
+function setRate(rate, type, btn) {
+  state.rate = rate;
+  state.type = type;
+  document.querySelectorAll('.rates button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function toggleTunnel(id, btn) {
+  state.tunnels[id] = !state.tunnels[id];
+  btn.classList.toggle('active', state.tunnels[id]);
+  render();
+}
+
+function changeCount(type, delta) {
+  state[type] = Math.max(0, state[type] + delta);
+  document.getElementById(type).textContent = state[type];
+  render();
+}
+
+function calc() {
+  const meter = parseFloat(state.meterStr) || 0;
+  const discounted = meter * state.rate;
+  let tunnelFee = 0;
+  TUNNELS.forEach(t => {
+    if (state.tunnels[t.id]) tunnelFee += t.fee;
+  });
+  const extras = state.pets * 5 + state.luggage * 6;
+  return discounted + tunnelFee + extras;
+}
+
+function getRateText() {
+  if (state.type === 'uber') return 'UBER';
+  if (state.type === 'other') return '其他';
+  if (state.rate === 1) return '正價';
+  if (state.rate === 0.9) return '9折';
+  if (state.rate === 0.85) return '85折';
+  return '';
+}
+
+function render() {
+  const total = calc();
+  document.getElementById('grandTotal').textContent = `$${total.toFixed(1)}`;
+  document.getElementById('addBtn').disabled = total <= 0;
+  updateTodayTotal();
+}
+
+function updateTodayTotal() {
+  const todayStr = new Date().toISOString().slice(0, 10);
+  let filtered = [];
+  let label = '';
+
+  if (currentTimeRange === 'full') {
+    filtered = records.filter(r => r.date === todayStr);
+    label = '今日全日';
+  } else if (currentTimeRange === 'day') {
+    filtered = records.filter(r => r.date === todayStr && (() => {
+      const h = parseInt(r.time.split(':')[0]);
+      return h >= 5 && h < 17;
+    })());
+    label = '今日 05:00–17:00';
+  } else {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowStr = tomorrow.toISOString().slice(0, 10);
+    filtered = records.filter(r => {
+      if (r.date === todayStr) {
+        const h = parseInt(r.time.split(':')[0]);
+        return h >= 17;
+      }
+      if (r.date === tomorrowStr) {
+        const h = parseInt(r.time.split(':')[0]);
+        return h < 5;
+      }
+      return false;
+    });
+    label = '今日 17:00–05:00';
+  }
+
+  const sum = filtered.reduce((s, r) => s + r.total, 0);
+  document.getElementById('rangeLabel').textContent = label;
+  document.getElementById('todayTotal').textContent = `$${sum.toFixed(1)}`;
+}
+
+function setTimeRange(range, btn) {
+  currentTimeRange = range;
+  document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateTodayTotal();
+}
+
+function addRecord() {
+  const total = calc();
+  if (total <= 0) return;
+
+  const customDate = document.getElementById('customDate').value;
+  const customTime = document.getElementById('customTime').value || new Date().toTimeString().slice(0, 5);
+
+  const record = {
+    id: Date.now(),
+    date: customDate,
+    time: customTime,
+    meter: parseFloat(state.meterStr) || 0,
+    rate: state.rate,
+    type: state.type,
+    total: total,
+    rateText: getRateText()
+  };
+  records.push(record);
+  localStorage.setItem('taxiRecords', JSON.stringify(records));
+  resetCurrent();
+}
+
+function resetCurrent() {
+  state = { meterStr: '0', rate: 1, type: 'normal', tunnels: {}, pets: 0, luggage: 0 };
+  updateDisplay();
+  document.querySelectorAll('.rates button').forEach((b, i) => {
+    b.classList.toggle('active', i === 0);
+  });
+  document.querySelectorAll('.tunnels button').forEach(b => b.classList.remove('active'));
+  document.getElementById('pets').textContent = '0';
+  document.getElementById('luggage').textContent = '0';
+  const now = new Date();
+  document.getElementById('customDate').value = now.toISOString().slice(0, 10);
+  document.getElementById('customTime').value = now.toTimeString().slice(0, 5);
+  render();
+}
+
+function exportData() {
+  const data = JSON.stringify(records, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `的士紀錄_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (Array.isArray(imported)) {
+        if (confirm(`匯入 ${imported.length} 筆紀錄？會覆蓋現有資料。`)) {
+          records = imported;
+          localStorage.setItem('taxiRecords', JSON.stringify(records));
+          alert('匯入成功');
+          updateTodayTotal();
+          if (!document.getElementById('history').classList.contains('hidden')) {
+            renderCalendar();
+          }
+        }
+      } else {
+        alert('檔案格式錯誤');
+      }
+    } catch (err) {
+      alert('讀取失敗');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function showHistory() {
+  document.getElementById('main').classList.add('hidden');
+  document.getElementById('history').classList.remove('hidden');
+  renderCalendar();
+}
+
+function showMain() {
+  document.getElementById('history').classList.add('hidden');
+  document.getElementById('main').classList.remove('hidden');
+  updateTodayTotal();
+}
+
+function changeMonth(delta) {
+  calMonth += delta;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  selectedDate = null;
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const title = `${calYear}年${calMonth + 1}月`;
+  document.getElementById('calTitle').textContent = title;
+
+  const monthPrefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
+  const monthRecords = records.filter(r => r.date.startsWith(monthPrefix));
+  const monthSum = monthRecords.reduce((s, r) => s + r.total, 0);
+  document.getElementById('monthTotal').textContent = `月收入：$${monthSum.toFixed(1)}`;
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+  let html = '';
+  const dayNames = ['日', '一', '二', '三', '四', '五', '六'];
+  dayNames.forEach(d => html += `<div class="cal-day-name">${d}</div>`);
+
+  for (let i = 0; i < firstDay; i++) {
+    html += '<div></div>';
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const dayRecords = records.filter(r => r.date === dateStr);
+    const daySum = dayRecords.reduce((s, r) => s + r.total, 0);
+    const hasIncome = daySum > 0;
+    const selected = selectedDate === dateStr ? 'selected' : '';
+    html += `<div class="cal-day ${hasIncome ? 'has-income' : ''} ${selected}" onclick="selectDay('${dateStr}')">
+      ${d}
+      ${hasIncome ? `<div class="income">$${daySum.toFixed(0)}</div>` : ''}
+    </div>`;
+  }
+
+  document.getElementById('calendarGrid').innerHTML = html;
+  renderDayRecords();
+}
+
+function selectDay(dateStr) {
+  selectedDate = dateStr;
+  renderCalendar();
+}
+
+function renderDayRecords() {
+  const container = document.getElementById('dayRecords');
+  if (!selectedDate) {
+    container.innerHTML = '';
+    return;
+  }
+  const dayRecords = records.filter(r => r.date === selectedDate).sort((a, b) => a.time.localeCompare(b.time));
+  if (dayRecords.length === 0) {
+    container.innerHTML = '<p style="color:#8e8e93;text-align:center">當日暫無紀錄</p>';
+    return;
+  }
+  let html = `<div style="font-weight:bold;margin-bottom:8px">${selectedDate}</div>`;
+  dayRecords.forEach(r => {
+    html += `<div class="record-item">
+      <div>
+        <div style="font-size:13px;color:#8e8e93">${r.time}</div>
+        <div>${r.rateText}  $${r.total.toFixed(1)}</div>
+      </div>
+      <button class="delete-btn" onclick="deleteRecord(${r.id})">刪除</button>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function deleteRecord(id) {
+  if (!confirm('確定刪除呢行程？')) return;
+  records = records.filter(r => r.id !== id);
+  localStorage.setItem('taxiRecords', JSON.stringify(records));
+  renderCalendar();
+  updateTodayTotal();
+}
+
+init();
+</script>
+</body>
+</html>
