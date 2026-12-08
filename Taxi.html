@@ -67,6 +67,9 @@
     font-size: 16px;
     padding: 14px 6px;
   }
+  .rate-row .func {
+    background: #48484a;
+  }
   .other-row button {
     flex: 1;
     min-width: 70px;
@@ -276,7 +279,7 @@
       <button class="active" data-rate="1" data-type="normal" onclick="setRate(1, 'normal', this)">正價</button>
       <button data-rate="0.9" data-type="normal" onclick="setRate(0.9, 'normal', this)">9折</button>
       <button data-rate="0.85" data-type="normal" onclick="setRate(0.85, 'normal', this)">85折</button>
-      <button onclick="clearInput()">清除</button>
+      <button class="func" onclick="clearInput()">清除</button>
     </div>
 
     <div class="other-row">
