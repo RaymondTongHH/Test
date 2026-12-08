@@ -46,27 +46,35 @@
     padding: 12px 0;
   }
   .keypad button:active { background: #3a3a3c; }
-  .keypad .wide { grid-column: span 2; }
   .keypad .func { background: #48484a; font-size: 16px; }
-  .rates, .tunnels {
+  .rate-row, .other-row, .tunnels {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
     margin-bottom: 8px;
   }
-  .rates button, .tunnels button, .stepper button, .action-btn, .time-btn, .export-btn, .import-btn, .hist-btn {
+  .rate-row button, .other-row button, .tunnels button, .stepper button, .action-btn, .time-btn, .export-btn, .import-btn, .hist-btn {
     border: none;
     border-radius: 8px;
-    padding: 10px 6px;
-    font-size: 14px;
+    padding: 12px 8px;
+    font-size: 15px;
     font-weight: 600;
     background: #2c2c2e;
     color: white;
   }
-  .rates button.active, .tunnels button.active, .time-btn.active {
+  .rate-row button {
+    flex: 1;
+    font-size: 16px;
+    padding: 14px 6px;
+  }
+  .other-row button {
+    flex: 1;
+    min-width: 70px;
+  }
+  .rate-row button.active, .other-row button.active, .tunnels button.active, .time-btn.active {
     background: #0a84ff;
   }
-  .rates button.deduct.active {
+  .other-row button.deduct.active {
     background: #ff453a;
   }
   .steppers {
@@ -262,13 +270,16 @@
       <button onclick="inputDigit('.')">.</button>
       <button onclick="inputDigit('0')">0</button>
       <button class="func" onclick="backspace()">⌫</button>
-      <button class="func wide" onclick="clearInput()">清除</button>
     </div>
 
-    <div class="rates">
+    <div class="rate-row">
       <button class="active" data-rate="1" data-type="normal" onclick="setRate(1, 'normal', this)">正價</button>
       <button data-rate="0.9" data-type="normal" onclick="setRate(0.9, 'normal', this)">9折</button>
       <button data-rate="0.85" data-type="normal" onclick="setRate(0.85, 'normal', this)">85折</button>
+      <button onclick="clearInput()">清除</button>
+    </div>
+
+    <div class="other-row">
       <button data-rate="1" data-type="uber" onclick="setRate(1, 'uber', this)">UBER</button>
       <button data-rate="1" data-type="other" onclick="setRate(1, 'other', this)">其他</button>
       <button class="deduct" data-rate="1" data-type="deduct_rent" onclick="setRate(1, 'deduct_rent', this)">扣減車租</button>
@@ -417,7 +428,7 @@ function updateDisplay() {
 function setRate(rate, type, btn) {
   state.rate = rate;
   state.type = type;
-  document.querySelectorAll('.rates button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.rate-row button, .other-row button').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   render();
 }
@@ -541,7 +552,7 @@ function addRecord() {
 function resetCurrent() {
   state = { meterStr: '0', rate: 1, type: 'normal', tunnels: {}, pets: 0, luggage: 0 };
   updateDisplay();
-  document.querySelectorAll('.rates button').forEach((b, i) => {
+  document.querySelectorAll('.rate-row button, .other-row button').forEach((b, i) => {
     b.classList.toggle('active', i === 0);
   });
   document.querySelectorAll('.tunnels button').forEach(b => b.classList.remove('active'));
