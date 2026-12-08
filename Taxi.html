@@ -10,55 +10,55 @@
     font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif;
     background: #000;
     margin: 0;
-    padding: 12px;
+    padding: 8px;
     color: #fff;
-    font-size: 16px;
+    font-size: 15px;
   }
   .card {
     background: #1c1c1e;
-    border-radius: 16px;
-    padding: 14px;
-    margin-bottom: 12px;
+    border-radius: 14px;
+    padding: 10px;
+    margin-bottom: 8px;
   }
   .display {
-    font-size: 42px;
+    font-size: 36px;
     font-weight: bold;
     text-align: right;
-    padding: 14px;
+    padding: 10px;
     background: #2c2c2e;
-    border-radius: 12px;
-    margin-bottom: 10px;
-    min-height: 70px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    min-height: 58px;
   }
   .keypad {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: 6px;
+    margin-bottom: 8px;
   }
   .keypad button {
     background: #2c2c2e;
     color: white;
     border: none;
-    border-radius: 12px;
-    font-size: 26px;
+    border-radius: 10px;
+    font-size: 22px;
     font-weight: 500;
-    padding: 16px 0;
+    padding: 12px 0;
   }
   .keypad button:active { background: #3a3a3c; }
   .keypad .wide { grid-column: span 2; }
-  .keypad .func { background: #48484a; font-size: 18px; }
+  .keypad .func { background: #48484a; font-size: 16px; }
   .rates, .tunnels {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: 6px;
+    margin-bottom: 8px;
   }
-  .rates button, .tunnels button, .stepper button, .action-btn, .time-btn, .export-btn, .import-btn {
+  .rates button, .tunnels button, .stepper button, .action-btn, .time-btn, .export-btn, .import-btn, .hist-btn {
     border: none;
-    border-radius: 10px;
-    padding: 12px 8px;
-    font-size: 15px;
+    border-radius: 8px;
+    padding: 10px 6px;
+    font-size: 14px;
     font-weight: 600;
     background: #2c2c2e;
     color: white;
@@ -68,66 +68,77 @@
   }
   .steppers {
     display: flex;
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 8px;
+    margin-bottom: 8px;
   }
   .stepper {
     flex: 1;
     background: #2c2c2e;
-    border-radius: 12px;
-    padding: 10px;
+    border-radius: 10px;
+    padding: 6px;
     text-align: center;
   }
-  .stepper .label { font-size: 13px; color: #8e8e93; margin-bottom: 6px; }
+  .stepper .label { font-size: 12px; color: #8e8e93; margin-bottom: 4px; }
   .stepper .controls {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    font-size: 22px;
+    gap: 12px;
+    font-size: 20px;
     font-weight: bold;
   }
   .stepper button {
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
-    font-size: 22px;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    font-size: 20px;
     padding: 0;
     background: #3a3a3c;
   }
   .total {
-    font-size: 48px;
+    font-size: 42px;
     font-weight: 800;
     text-align: center;
     color: #30d158;
-    margin: 6px 0 12px;
+    margin: 4px 0 8px;
   }
   .action-btn {
     background: #0a84ff;
     width: 100%;
-    font-size: 17px;
-    padding: 14px;
-    margin-top: 4px;
+    font-size: 16px;
+    padding: 12px;
   }
   .action-btn:disabled { background: #3a3a3c; color: #8e8e93; }
   .time-selector {
     display: flex;
-    gap: 6px;
-    margin-bottom: 8px;
+    gap: 4px;
+    margin-bottom: 6px;
   }
-  .time-btn { flex: 1; font-size: 14px; padding: 10px 4px; }
+  .time-btn { flex: 1; font-size: 13px; padding: 8px 2px; }
+  .summary-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
   .summary {
+    flex: 1;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: bold;
   }
   .summary .amount { color: #30d158; }
+  .hist-btn {
+    background: #0a84ff;
+    padding: 8px 12px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
   .past-entry {
     display: flex;
-    gap: 8px;
-    margin-bottom: 10px;
+    gap: 6px;
+    margin-bottom: 8px;
   }
   .past-entry input {
     flex: 1;
@@ -135,46 +146,34 @@
     border: none;
     color: white;
     border-radius: 8px;
-    padding: 8px;
-    font-size: 15px;
+    padding: 6px;
+    font-size: 14px;
   }
   .export-row {
     display: flex;
-    gap: 10px;
+    gap: 8px;
   }
   .export-btn {
     flex: 1;
     background: #30d158;
     color: black;
     font-weight: 700;
-    padding: 14px;
+    padding: 12px;
   }
   .import-btn {
     flex: 1;
     background: #ff9f0a;
     color: black;
     font-weight: 700;
-    padding: 14px;
-  }
-  .nav {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 10px;
-  }
-  .nav button {
-    background: none;
-    border: none;
-    color: #0a84ff;
-    font-size: 17px;
-    font-weight: 500;
+    padding: 12px;
   }
   .hidden { display: none; }
   .calendar-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
-    font-size: 18px;
+    margin-bottom: 10px;
+    font-size: 17px;
     font-weight: bold;
   }
   .calendar-header button {
@@ -183,62 +182,66 @@
     color: white;
     border-radius: 8px;
     padding: 6px 12px;
-    font-size: 16px;
+    font-size: 15px;
   }
   .month-total {
     text-align: center;
     color: #30d158;
-    font-size: 16px;
-    margin-bottom: 8px;
+    font-size: 15px;
+    margin-bottom: 6px;
   }
   .calendar-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
+    gap: 3px;
     text-align: center;
   }
-  .cal-day-name { color: #8e8e93; font-size: 12px; padding: 6px 0; }
+  .cal-day-name { color: #8e8e93; font-size: 11px; padding: 4px 0; }
   .cal-day {
     background: #2c2c2e;
-    border-radius: 8px;
-    padding: 8px 2px;
-    min-height: 52px;
-    font-size: 14px;
+    border-radius: 6px;
+    padding: 6px 1px;
+    min-height: 46px;
+    font-size: 13px;
   }
   .cal-day.has-income { background: #1c3a28; }
   .cal-day .income {
-    font-size: 11px;
+    font-size: 10px;
     color: #30d158;
-    margin-top: 2px;
+    margin-top: 1px;
   }
   .cal-day.selected { outline: 2px solid #0a84ff; }
-  .day-records { margin-top: 12px; }
+  .day-records { margin-top: 10px; }
   .record-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 0;
+    padding: 8px 0;
     border-bottom: 1px solid #3a3a3c;
+    font-size: 14px;
   }
   .delete-btn {
     background: #ff453a;
     border: none;
     color: white;
-    border-radius: 6px;
-    padding: 4px 8px;
-    font-size: 12px;
+    border-radius: 5px;
+    padding: 3px 7px;
+    font-size: 11px;
   }
   #importFile { display: none; }
+  .back-btn {
+    background: none;
+    border: none;
+    color: #0a84ff;
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
 </style>
 </head>
 <body>
 
 <div id="main">
-  <div class="nav">
-    <button onclick="showHistory()">歷史</button>
-    <button onclick="resetCurrent()">重設</button>
-  </div>
-
   <div class="card">
     <div class="display" id="display">0</div>
 
@@ -302,9 +305,12 @@
       <button class="time-btn" onclick="setTimeRange('day', this)">05:00–17:00</button>
       <button class="time-btn" onclick="setTimeRange('night', this)">17:00–05:00</button>
     </div>
-    <div class="summary">
-      <span id="rangeLabel">今日全日</span>
-      <span class="amount" id="todayTotal">$0.0</span>
+    <div class="summary-row">
+      <div class="summary">
+        <span id="rangeLabel">今日全日</span>
+        <span class="amount" id="todayTotal">$0.0</span>
+      </div>
+      <button class="hist-btn" onclick="showHistory()">歷史</button>
     </div>
   </div>
 
@@ -318,9 +324,7 @@
 </div>
 
 <div id="history" class="hidden">
-  <div class="nav">
-    <button onclick="showMain()">返回</button>
-  </div>
+  <button class="back-btn" onclick="showMain()">← 返回</button>
   <div class="calendar-header">
     <button onclick="changeMonth(-1)">◀</button>
     <span id="calTitle"></span>
@@ -642,11 +646,11 @@ function renderDayRecords() {
     container.innerHTML = '<p style="color:#8e8e93;text-align:center">當日暫無紀錄</p>';
     return;
   }
-  let html = `<div style="font-weight:bold;margin-bottom:8px">${selectedDate}</div>`;
+  let html = `<div style="font-weight:bold;margin-bottom:6px">${selectedDate}</div>`;
   dayRecords.forEach(r => {
     html += `<div class="record-item">
       <div>
-        <div style="font-size:13px;color:#8e8e93">${r.time}</div>
+        <div style="font-size:12px;color:#8e8e93">${r.time}</div>
         <div>${r.rateText}  $${r.total.toFixed(1)}</div>
       </div>
       <button class="delete-btn" onclick="deleteRecord(${r.id})">刪除</button>
