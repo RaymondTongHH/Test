@@ -66,6 +66,9 @@
   .rates button.active, .tunnels button.active, .time-btn.active {
     background: #0a84ff;
   }
+  .rates button.deduct.active {
+    background: #ff453a;
+  }
   .steppers {
     display: flex;
     gap: 8px;
@@ -102,6 +105,7 @@
     color: #30d158;
     margin: 4px 0 8px;
   }
+  .total.negative { color: #ff453a; }
   .action-btn {
     background: #0a84ff;
     width: 100%;
@@ -267,6 +271,9 @@
       <button data-rate="0.85" data-type="normal" onclick="setRate(0.85, 'normal', this)">85折</button>
       <button data-rate="1" data-type="uber" onclick="setRate(1, 'uber', this)">UBER</button>
       <button data-rate="1" data-type="other" onclick="setRate(1, 'other', this)">其他</button>
+      <button class="deduct" data-rate="1" data-type="deduct_rent" onclick="setRate(1, 'deduct_rent', this)">扣減車租</button>
+      <button class="deduct" data-rate="1" data-type="deduct_fuel" onclick="setRate(1, 'deduct_fuel', this)">扣減氣錢</button>
+      <button class="deduct" data-rate="1" data-type="deduct_other" onclick="setRate(1, 'deduct_other', this)">扣減其他</button>
     </div>
 
     <div class="tunnels" id="tunnelButtons"></div>
@@ -427,6 +434,10 @@ function changeCount(type, delta) {
   render();
 }
 
+function isDeduction() {
+  return state.type.startsWith('deduct_');
+}
+
 function calc() {
   const meter = parseFloat(state.meterStr) || 0;
   const discounted = meter * state.rate;
@@ -435,12 +446,17 @@ function calc() {
     if (state.tunnels[t.id]) tunnelFee += t.fee;
   });
   const extras = state.pets * 5 + state.luggage * 6;
-  return discounted + tunnelFee + extras;
+  let total = discounted + tunnelFee + extras;
+  if (isDeduction()) total = -Math.abs(total);
+  return total;
 }
 
 function getRateText() {
   if (state.type === 'uber') return 'UBER';
   if (state.type === 'other') return '其他';
+  if (state.type === 'deduct_rent') return '扣減車租';
+  if (state.type === 'deduct_fuel') return '扣減氣錢';
+  if (state.type === 'deduct_other') return '扣減其他';
   if (state.rate === 1) return '正價';
   if (state.rate === 0.9) return '9折';
   if (state.rate === 0.85) return '85折';
@@ -449,8 +465,10 @@ function getRateText() {
 
 function render() {
   const total = calc();
-  document.getElementById('grandTotal').textContent = `$${total.toFixed(1)}`;
-  document.getElementById('addBtn').disabled = total <= 0;
+  const el = document.getElementById('grandTotal');
+  el.textContent = (total >= 0 ? '$' : '-$') + Math.abs(total).toFixed(1);
+  el.classList.toggle('negative', total < 0);
+  document.getElementById('addBtn').disabled = total === 0;
   updateTodayTotal();
 }
 
@@ -488,7 +506,7 @@ function updateTodayTotal() {
 
   const sum = filtered.reduce((s, r) => s + r.total, 0);
   document.getElementById('rangeLabel').textContent = label;
-  document.getElementById('todayTotal').textContent = `$${sum.toFixed(1)}`;
+  document.getElementById('todayTotal').textContent = (sum >= 0 ? '$' : '-$') + Math.abs(sum).toFixed(1);
 }
 
 function setTimeRange(range, btn) {
@@ -500,7 +518,7 @@ function setTimeRange(range, btn) {
 
 function addRecord() {
   const total = calc();
-  if (total <= 0) return;
+  if (total === 0) return;
 
   const customDate = document.getElementById('customDate').value;
   const customTime = document.getElementById('customTime').value || new Date().toTimeString().slice(0, 5);
@@ -601,7 +619,7 @@ function renderCalendar() {
   const monthPrefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
   const monthRecords = records.filter(r => r.date.startsWith(monthPrefix));
   const monthSum = monthRecords.reduce((s, r) => s + r.total, 0);
-  document.getElementById('monthTotal').textContent = `月收入：$${monthSum.toFixed(1)}`;
+  document.getElementById('monthTotal').textContent = `月收入：$${(monthSum >= 0 ? '' : '-')}${Math.abs(monthSum).toFixed(1)}`;
 
   const firstDay = new Date(calYear, calMonth, 1).getDay();
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
@@ -618,11 +636,11 @@ function renderCalendar() {
     const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     const dayRecords = records.filter(r => r.date === dateStr);
     const daySum = dayRecords.reduce((s, r) => s + r.total, 0);
-    const hasIncome = daySum > 0;
+    const hasIncome = daySum !== 0;
     const selected = selectedDate === dateStr ? 'selected' : '';
     html += `<div class="cal-day ${hasIncome ? 'has-income' : ''} ${selected}" onclick="selectDay('${dateStr}')">
       ${d}
-      ${hasIncome ? `<div class="income">$${daySum.toFixed(0)}</div>` : ''}
+      ${hasIncome ? `<div class="income">${daySum >= 0 ? '$' : '-$'}${Math.abs(daySum).toFixed(0)}</div>` : ''}
     </div>`;
   }
 
@@ -648,10 +666,11 @@ function renderDayRecords() {
   }
   let html = `<div style="font-weight:bold;margin-bottom:6px">${selectedDate}</div>`;
   dayRecords.forEach(r => {
+    const sign = r.total >= 0 ? '$' : '-$';
     html += `<div class="record-item">
       <div>
         <div style="font-size:12px;color:#8e8e93">${r.time}</div>
-        <div>${r.rateText}  $${r.total.toFixed(1)}</div>
+        <div>${r.rateText}  ${sign}${Math.abs(r.total).toFixed(1)}</div>
       </div>
       <button class="delete-btn" onclick="deleteRecord(${r.id})">刪除</button>
     </div>`;
