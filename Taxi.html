@@ -10,20 +10,20 @@
     font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif;
     background: #000;
     margin: 0;
-    padding: 8px;
+    padding: 6px;
     color: #fff;
-    font-size: 15px;
+    font-size: 14px;
   }
   .card {
     background: #1c1c1e;
-    border-radius: 14px;
-    padding: 10px;
-    margin-bottom: 8px;
+    border-radius: 12px;
+    padding: 8px;
+    margin-bottom: 6px;
   }
   .top-bar {
     display: flex;
-    gap: 8px;
-    margin-bottom: 8px;
+    gap: 6px;
+    margin-bottom: 6px;
   }
   .clock-btn, .mode-btn, .hist-btn {
     flex: 1;
@@ -31,8 +31,8 @@
     border: none;
     color: white;
     border-radius: 10px;
-    padding: 12px 6px;
-    font-size: 14px;
+    padding: 10px 4px;
+    font-size: 13px;
     font-weight: 600;
     text-align: center;
     position: relative;
@@ -53,169 +53,169 @@
     z-index: 2;
   }
   .display {
-    font-size: 36px;
+    font-size: 32px;
     font-weight: bold;
     text-align: center;
-    padding: 10px;
+    padding: 8px;
     background: #2c2c2e;
     border-radius: 10px;
-    margin-bottom: 8px;
-    min-height: 58px;
+    margin-bottom: 6px;
+    min-height: 50px;
   }
   .keypad {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin-bottom: 8px;
+    gap: 5px;
+    margin-bottom: 6px;
   }
   .keypad button {
     background: #2c2c2e;
     color: white;
     border: none;
-    border-radius: 10px;
-    font-size: 22px;
+    border-radius: 8px;
+    font-size: 20px;
     font-weight: 500;
-    padding: 12px 0;
+    padding: 10px 0;
   }
   .keypad button:active { background: #3a3a3c; }
-  .keypad .func { background: #48484a; font-size: 16px; }
+  .keypad .func { background: #48484a; font-size: 15px; }
   .rate-row, .other-row, .tunnels {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 8px;
+    gap: 5px;
+    margin-bottom: 6px;
   }
   .rate-row button, .other-row button, .tunnels button, .stepper button, .action-btn, .export-btn, .import-btn {
     border: none;
-    border-radius: 8px;
-    padding: 12px 8px;
-    font-size: 15px;
+    border-radius: 7px;
+    padding: 9px 6px;
+    font-size: 13px;
     font-weight: 600;
     background: #2c2c2e;
     color: white;
   }
-  .rate-row button { flex: 1; font-size: 16px; padding: 14px 6px; }
+  .rate-row button { flex: 1; font-size: 14px; padding: 11px 4px; }
   .rate-row .func { background: #48484a; }
-  .other-row button { flex: 1; min-width: 70px; }
+  .other-row button { flex: 1; min-width: 64px; }
   .rate-row button.active, .other-row button.active, .tunnels button.active { background: #0a84ff; }
   .other-row button.deduct.active, .tunnels button.deduct.active { background: #ff453a; }
-  .steppers { display: flex; gap: 8px; margin-bottom: 8px; }
+  .steppers { display: flex; gap: 6px; margin-bottom: 6px; }
   .stepper {
     flex: 1;
     background: #2c2c2e;
-    border-radius: 10px;
-    padding: 6px;
+    border-radius: 8px;
+    padding: 4px;
     text-align: center;
   }
-  .stepper .label { font-size: 12px; color: #8e8e93; margin-bottom: 4px; }
+  .stepper .label { font-size: 11px; color: #8e8e93; margin-bottom: 2px; }
   .stepper .controls {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    font-size: 20px;
+    gap: 10px;
+    font-size: 18px;
     font-weight: bold;
   }
   .stepper button {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     border-radius: 6px;
-    font-size: 20px;
+    font-size: 18px;
     padding: 0;
     background: #3a3a3c;
   }
   .total {
-    font-size: 42px;
+    font-size: 36px;
     font-weight: 800;
     text-align: center;
     color: #30d158;
-    margin: 4px 0 8px;
+    margin: 2px 0 6px;
   }
   .total.negative { color: #ff453a; }
   .action-btn {
     background: #0a84ff;
     width: 100%;
-    font-size: 16px;
-    padding: 12px;
+    font-size: 15px;
+    padding: 10px;
   }
   .action-btn:disabled { background: #3a3a3c; color: #8e8e93; }
   .income-row {
     display: flex;
-    gap: 8px;
+    gap: 6px;
   }
   .income-box {
     flex: 1;
     text-align: center;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: bold;
-    padding: 12px 6px;
+    padding: 8px 4px;
     background: #2c2c2e;
-    border-radius: 10px;
+    border-radius: 8px;
   }
   .income-box .amount { color: #30d158; }
-  .export-row { display: flex; gap: 8px; }
-  .export-btn { flex: 1; background: #30d158; color: black; font-weight: 700; padding: 12px; }
-  .import-btn { flex: 1; background: #ff9f0a; color: black; font-weight: 700; padding: 12px; }
+  .export-row { display: flex; gap: 6px; }
+  .export-btn { flex: 1; background: #30d158; color: black; font-weight: 700; padding: 10px; }
+  .import-btn { flex: 1; background: #ff9f0a; color: black; font-weight: 700; padding: 10px; }
   .hidden { display: none; }
   .calendar-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
-    font-size: 17px;
+    margin-bottom: 8px;
+    font-size: 16px;
     font-weight: bold;
   }
   .calendar-header button {
     background: #2c2c2e;
     border: none;
     color: white;
-    border-radius: 8px;
-    padding: 6px 12px;
-    font-size: 15px;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 14px;
   }
-  .month-total { text-align: center; color: #30d158; font-size: 15px; margin-bottom: 6px; }
+  .month-total { text-align: center; color: #30d158; font-size: 14px; margin-bottom: 4px; }
   .calendar-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 3px;
+    gap: 2px;
     text-align: center;
   }
-  .cal-day-name { color: #8e8e93; font-size: 11px; padding: 4px 0; }
+  .cal-day-name { color: #8e8e93; font-size: 10px; padding: 3px 0; }
   .cal-day {
     background: #2c2c2e;
-    border-radius: 6px;
-    padding: 6px 1px;
-    min-height: 46px;
-    font-size: 13px;
+    border-radius: 5px;
+    padding: 5px 1px;
+    min-height: 40px;
+    font-size: 12px;
   }
   .cal-day.has-income { background: #1c3a28; }
-  .cal-day .income { font-size: 10px; color: #30d158; margin-top: 1px; }
+  .cal-day .income { font-size: 9px; color: #30d158; margin-top: 1px; }
   .cal-day.selected { outline: 2px solid #0a84ff; }
-  .day-records { margin-top: 10px; }
+  .day-records { margin-top: 8px; }
   .record-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 8px 0;
+    padding: 6px 0;
     border-bottom: 1px solid #3a3a3c;
-    font-size: 14px;
+    font-size: 13px;
   }
   .delete-btn {
     background: #ff453a;
     border: none;
     color: white;
-    border-radius: 5px;
-    padding: 3px 7px;
-    font-size: 11px;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 10px;
   }
   #importFile { display: none; }
   .back-btn {
     background: none;
     border: none;
     color: #0a84ff;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 500;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
 </style>
 </head>
@@ -223,8 +223,8 @@
 
 <div id="main">
   <div class="top-bar">
-    <button id="clockInBtn" class="clock-btn" onclick="clockIn()">打卡開工</button>
-    <button id="clockOutBtn" class="clock-btn" onclick="clockOut()">打卡收工</button>
+    <button id="clockBtn" class="clock-btn off" onclick="toggleClock()">打卡收工</button>
+    <button class="hist-btn" onclick="showHistory()">歷史</button>
   </div>
   <div class="top-bar">
     <button id="modeRealtime" class="mode-btn active" onclick="setMode('realtime')">即時</button>
@@ -232,7 +232,6 @@
       補回之前車資
       <input type="date" id="pastDatePicker" onchange="updatePastDate()" onclick="ensurePastMode()">
     </button>
-    <button class="hist-btn" onclick="showHistory()">歷史</button>
   </div>
 
   <div class="card">
@@ -528,35 +527,30 @@ function updateLastTrip() {
   document.getElementById('lastTrip').textContent = sign + Math.abs(last.total).toFixed(1);
 }
 
-function clockIn() {
-  if (!confirm('確認打卡開工？')) return;
-  clockInTimestamp = Date.now();
-  localStorage.setItem('clockInTimestamp', clockInTimestamp);
-  updateClockUI();
-  updateShiftTotal();
-}
-
-function clockOut() {
-  if (!confirm('確認打卡收工？')) return;
-  clockInTimestamp = null;
-  localStorage.removeItem('clockInTimestamp');
+function toggleClock() {
+  if (clockInTimestamp) {
+    if (!confirm('確認打卡收工？')) return;
+    clockInTimestamp = null;
+    localStorage.removeItem('clockInTimestamp');
+  } else {
+    if (!confirm('確認打卡開工？')) return;
+    clockInTimestamp = Date.now();
+    localStorage.setItem('clockInTimestamp', clockInTimestamp);
+  }
   updateClockUI();
   updateShiftTotal();
 }
 
 function updateClockUI() {
-  const inBtn = document.getElementById('clockInBtn');
-  const outBtn = document.getElementById('clockOutBtn');
+  const btn = document.getElementById('clockBtn');
   if (clockInTimestamp) {
-    inBtn.classList.add('on');
-    inBtn.classList.remove('off');
-    outBtn.classList.remove('on');
-    outBtn.classList.add('off');
+    btn.classList.add('on');
+    btn.classList.remove('off');
+    btn.textContent = '打卡開工';
   } else {
-    inBtn.classList.remove('on');
-    inBtn.classList.add('off');
-    outBtn.classList.remove('off');
-    outBtn.classList.add('on');
+    btn.classList.remove('on');
+    btn.classList.add('off');
+    btn.textContent = '打卡收工';
   }
 }
 
