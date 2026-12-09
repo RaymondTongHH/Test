@@ -153,6 +153,15 @@
     border-radius: 8px;
   }
   .income-box .amount { color: #30d158; }
+  .work-time {
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 8px;
+    background: #2c2c2e;
+    border-radius: 8px;
+    color: #0a84ff;
+  }
   .export-row { display: flex; gap: 6px; }
   .export-btn { flex: 1; background: #30d158; color: black; font-weight: 700; padding: 10px; }
   .import-btn { flex: 1; background: #ff9f0a; color: black; font-weight: 700; padding: 10px; }
@@ -199,6 +208,14 @@
     padding: 6px 0;
     border-bottom: 1px solid #3a3a3c;
     font-size: 13px;
+  }
+  .day-summary {
+    background: #2c2c2e;
+    border-radius: 8px;
+    padding: 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 1.6;
   }
   .delete-btn {
     background: #ff453a;
@@ -304,6 +321,10 @@
   </div>
 
   <div class="card">
+    <div class="work-time" id="workTimeDisplay">本更上班時間：--</div>
+  </div>
+
+  <div class="card">
     <div class="export-row">
       <button class="export-btn" onclick="exportData()">匯出</button>
       <button class="import-btn" onclick="document.getElementById('importFile').click()">匯入</button>
@@ -338,6 +359,7 @@ let state = { meterStr: '0', rate: 1, type: 'normal', tunnels: {}, pets: 0, lugg
 let mode = 'realtime';
 let pastDate = localStorage.getItem('lastPastDate') || new Date().toISOString().slice(0, 10);
 let records = JSON.parse(localStorage.getItem('taxiRecords') || '[]');
+let shifts = JSON.parse(localStorage.getItem('taxiShifts') || '[]'); // {date, start, end, durationMs}
 let clockInTimestamp = localStorage.getItem('clockInTimestamp') ? parseInt(localStorage.getItem('clockInTimestamp')) : null;
 let calYear = new Date().getFullYear();
 let calMonth = new Date().getMonth();
@@ -358,6 +380,7 @@ function init() {
   updateDisplay();
   render();
   updateLastTrip();
+  updateWorkTimeDisplay();
 }
 
 function setMode(m) {
@@ -527,9 +550,41 @@ function updateLastTrip() {
   document.getElementById('lastTrip').textContent = sign + Math.abs(last.total).toFixed(1);
 }
 
+function formatDuration(ms) {
+  if (!ms || ms <= 0) return '--';
+  const totalMin = Math.floor(ms / 60000);
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return `${h}小時${m}分鐘`;
+}
+
+function updateWorkTimeDisplay() {
+  const el = document.getElementById('workTimeDisplay');
+  if (clockInTimestamp) {
+    const now = Date.now();
+    const ms = now - clockInTimestamp;
+    el.textContent = `本更上班時間：${formatDuration(ms)}（進行中）`;
+  } else if (shifts.length > 0) {
+    const last = shifts[shifts.length - 1];
+    el.textContent = `本更上班時間：${formatDuration(last.durationMs)}`;
+  } else {
+    el.textContent = '本更上班時間：--';
+  }
+}
+
 function toggleClock() {
   if (clockInTimestamp) {
     if (!confirm('確認打卡收工？')) return;
+    const end = Date.now();
+    const durationMs = end - clockInTimestamp;
+    const startDate = new Date(clockInTimestamp).toISOString().slice(0, 10);
+    shifts.push({
+      date: startDate,
+      start: clockInTimestamp,
+      end: end,
+      durationMs: durationMs
+    });
+    localStorage.setItem('taxiShifts', JSON.stringify(shifts));
     clockInTimestamp = null;
     localStorage.removeItem('clockInTimestamp');
   } else {
@@ -539,6 +594,7 @@ function toggleClock() {
   }
   updateClockUI();
   updateShiftTotal();
+  updateWorkTimeDisplay();
 }
 
 function updateClockUI() {
@@ -552,6 +608,7 @@ function updateClockUI() {
     btn.classList.add('off');
     btn.textContent = '打卡收工';
   }
+  updateWorkTimeDisplay();
 }
 
 function updateShiftTotal() {
@@ -621,7 +678,7 @@ function resetCurrent() {
 }
 
 function exportData() {
-  const data = JSON.stringify(records, null, 2);
+  const data = JSON.stringify({ records, shifts }, null, 2);
   const blob = new Blob([data], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -638,14 +695,26 @@ function importData(event) {
   reader.onload = function(e) {
     try {
       const imported = JSON.parse(e.target.result);
-      if (Array.isArray(imported)) {
+      if (imported.records && Array.isArray(imported.records)) {
+        if (confirm(`匯入 ${imported.records.length} 筆紀錄？會覆蓋現有資料。`)) {
+          records = imported.records;
+          shifts = imported.shifts || [];
+          localStorage.setItem('taxiRecords', JSON.stringify(records));
+          localStorage.setItem('taxiShifts', JSON.stringify(shifts));
+          alert('匯入成功');
+          updateShiftTotal();
+          updateLastTrip();
+          updateWorkTimeDisplay();
+          if (!document.getElementById('history').classList.contains('hidden')) renderCalendar();
+        }
+      } else if (Array.isArray(imported)) {
+        // 舊格式兼容
         if (confirm(`匯入 ${imported.length} 筆紀錄？會覆蓋現有資料。`)) {
           records = imported;
           localStorage.setItem('taxiRecords', JSON.stringify(records));
           alert('匯入成功');
           updateShiftTotal();
           updateLastTrip();
-          if (!document.getElementById('history').classList.contains('hidden')) renderCalendar();
         }
       } else alert('檔案格式錯誤');
     } catch { alert('讀取失敗'); }
@@ -665,6 +734,7 @@ function showMain() {
   document.getElementById('main').classList.remove('hidden');
   updateShiftTotal();
   updateLastTrip();
+  updateWorkTimeDisplay();
 }
 
 function changeMonth(delta) {
@@ -717,22 +787,42 @@ function selectDay(dateStr) {
 function renderDayRecords() {
   const container = document.getElementById('dayRecords');
   if (!selectedDate) { container.innerHTML = ''; return; }
+
   const dayRecords = records.filter(r => r.date === selectedDate).sort((a, b) => a.time.localeCompare(b.time));
-  if (dayRecords.length === 0) {
-    container.innerHTML = '<p style="color:#8e8e93;text-align:center">當日暫無紀錄</p>';
-    return;
-  }
-  let html = `<div style="font-weight:bold;margin-bottom:6px">${selectedDate}</div>`;
+  const dayShifts = shifts.filter(s => s.date === selectedDate);
+
+  let income = 0, expense = 0;
   dayRecords.forEach(r => {
-    const sign = r.total >= 0 ? '$' : '-$';
-    html += `<div class="record-item">
-      <div>
-        <div style="font-size:12px;color:#8e8e93">${r.time}</div>
-        <div>${r.rateText}  ${sign}${Math.abs(r.total).toFixed(1)}</div>
-      </div>
-      <button class="delete-btn" onclick="deleteRecord(${r.id})">刪除</button>
-    </div>`;
+    if (r.total >= 0) income += r.total;
+    else expense += Math.abs(r.total);
   });
+  const net = income - expense;
+
+  let totalWorkMs = dayShifts.reduce((s, sh) => s + (sh.durationMs || 0), 0);
+  const workStr = totalWorkMs > 0 ? formatDuration(totalWorkMs) : '--';
+
+  let html = `<div class="day-summary">
+    <div><strong>${selectedDate}</strong></div>
+    <div>總收入：$${income.toFixed(1)}</div>
+    <div>總支出：$${expense.toFixed(1)}</div>
+    <div>總純利：$${(net >= 0 ? '' : '-')}${Math.abs(net).toFixed(1)}</div>
+    <div>上班時間：${workStr}</div>
+  </div>`;
+
+  if (dayRecords.length === 0) {
+    html += '<p style="color:#8e8e93;text-align:center">當日暫無紀錄</p>';
+  } else {
+    dayRecords.forEach(r => {
+      const sign = r.total >= 0 ? '$' : '-$';
+      html += `<div class="record-item">
+        <div>
+          <div style="font-size:12px;color:#8e8e93">${r.time}</div>
+          <div>${r.rateText}  ${sign}${Math.abs(r.total).toFixed(1)}</div>
+        </div>
+        <button class="delete-btn" onclick="deleteRecord(${r.id})">刪除</button>
+      </div>`;
+    });
+  }
   container.innerHTML = html;
 }
 
