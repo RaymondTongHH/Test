@@ -35,12 +35,23 @@
     font-size: 14px;
     font-weight: 600;
     text-align: center;
+    position: relative;
   }
   .clock-btn.on { background: #30d158; color: black; }
   .clock-btn.off { background: #ff453a; }
   .mode-btn.active { background: #0a84ff; }
   .mode-btn.past-active { background: #ff9f0a; color: black; }
   .hist-btn { background: #ff9f0a; color: black; font-weight: 700; }
+  #pastDatePicker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+  }
   .display {
     font-size: 36px;
     font-weight: bold;
@@ -197,7 +208,7 @@
     padding: 3px 7px;
     font-size: 11px;
   }
-  #importFile, #pastDatePicker { display: none; }
+  #importFile { display: none; }
   .back-btn {
     background: none;
     border: none;
@@ -217,10 +228,12 @@
   </div>
   <div class="top-bar">
     <button id="modeRealtime" class="mode-btn active" onclick="setMode('realtime')">即時</button>
-    <button id="modePast" class="mode-btn" onclick="handlePastMode()">補回之前車資</button>
+    <button id="modePast" class="mode-btn">
+      補回之前車資
+      <input type="date" id="pastDatePicker" onchange="updatePastDate()" onclick="ensurePastMode()">
+    </button>
     <button class="hist-btn" onclick="showHistory()">歷史</button>
   </div>
-  <input type="date" id="pastDatePicker" onchange="updatePastDate()">
 
   <div class="card">
     <div class="display" id="display">0</div>
@@ -356,30 +369,31 @@ function setMode(m) {
   updatePastButtonText();
 }
 
-function handlePastMode() {
-  if (mode === 'past') {
-    document.getElementById('pastDatePicker').showPicker();
-  } else {
+function ensurePastMode() {
+  if (mode !== 'past') {
     setMode('past');
   }
 }
 
 function updatePastDate() {
   pastDate = document.getElementById('pastDatePicker').value;
-  localStorage.setItem('lastPastDate', pastDate);
-  updatePastButtonText();
+  if (pastDate) {
+    localStorage.setItem('lastPastDate', pastDate);
+    updatePastButtonText();
+  }
 }
 
 function updatePastButtonText() {
   const btn = document.getElementById('modePast');
+  const picker = document.getElementById('pastDatePicker');
   if (mode === 'past') {
     const d = new Date(pastDate);
     const formatted = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-    btn.textContent = `補回之前車資：${formatted}`;
+    btn.childNodes[0].textContent = `補回之前車資：${formatted}`;
   } else {
-    btn.textContent = '補回之前車資';
+    btn.childNodes[0].textContent = '補回之前車資';
   }
-  document.getElementById('pastDatePicker').value = pastDate;
+  picker.value = pastDate;
 }
 
 function inputDigit(d) {
@@ -425,7 +439,6 @@ function toggleTunnel(id, btn) {
 
   if (selecting) {
     if (id === 'empty_cross') {
-      // 吉車過海：取消所有其他隧道
       TUNNELS.forEach(t => {
         if (t.id !== 'empty_cross' && state.tunnels[t.id]) {
           state.tunnels[t.id] = false;
@@ -434,13 +447,11 @@ function toggleTunnel(id, btn) {
         }
       });
     } else {
-      // 選其他隧道時，取消吉車
       if (state.tunnels['empty_cross']) {
         state.tunnels['empty_cross'] = false;
         const emptyBtn = document.querySelector(`button[data-id="empty_cross"]`);
         if (emptyBtn) emptyBtn.classList.remove('active');
       }
-      // 單程同來回互斥
       if (id === 'harbour_single' && state.tunnels['harbour_return']) {
         state.tunnels['harbour_return'] = false;
         const returnBtn = document.querySelector(`button[data-id="harbour_return"]`);
