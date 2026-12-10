@@ -16,7 +16,6 @@
     flex-direction: column;
     height: 100vh;
     padding: 4px;
-    overflow: hidden;
   }
   #main {
     flex: 1;
@@ -24,6 +23,11 @@
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
+  }
+  #history {
+    height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .card { background: #1c1c1e; border-radius: 8px; padding: 6px; margin-bottom: 4px; }
   .top-bar { display: flex; gap: 4px; margin-bottom: 4px; }
@@ -366,7 +370,19 @@ function backspace() {
 
 function clearInput() {
   state.meterStr = '0';
+  state.rate = 1;
+  state.type = 'normal';
+  state.tunnels = {};
+  state.pets = 0;
+  state.luggage = 0;
   updateDisplay();
+  document.querySelectorAll('.rate-row button, .other-row button').forEach((b, i) => {
+    b.classList.toggle('active', i === 0);
+  });
+  document.querySelectorAll('.tunnels button').forEach(b => b.classList.remove('active'));
+  document.getElementById('pets').textContent = '0';
+  document.getElementById('luggage').textContent = '0';
+  updateTunnelAvailability();
   render();
 }
 
