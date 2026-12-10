@@ -6,6 +6,7 @@
 <title>的士收費計算機</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif;
     background: #000;
@@ -13,7 +14,11 @@
     padding: 4px;
     color: #fff;
     font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
   }
+  #main { flex: 1; display: flex; flex-direction: column; }
   .card { background: #1c1c1e; border-radius: 10px; padding: 6px; margin-bottom: 4px; }
   .top-bar { display: flex; gap: 4px; margin-bottom: 4px; }
   .clock-btn, .mode-btn, .hist-btn {
@@ -56,6 +61,7 @@
   .tunnels button { flex: 1 1 46%; min-width: 0; }
   .rate-row button.active, .other-row button.active, .tunnels button.active { background: #0a84ff; }
   .other-row button.deduct.active { background: #ff453a; }
+  .tunnels button:disabled { opacity: 0.4; }
   .steppers { display: flex; gap: 4px; margin-bottom: 4px; }
   .stepper { flex: 1; background: #2c2c2e; border-radius: 6px; padding: 3px; text-align: center; }
   .stepper .label { font-size: 10px; color: #8e8e93; margin-bottom: 1px; }
@@ -290,6 +296,7 @@ function init() {
   render();
   updateLastTrip();
   startWorkTimeUpdater();
+  updateTunnelAvailability();
 }
 
 function startWorkTimeUpdater() {
@@ -366,10 +373,23 @@ function setRate(rate, type, btn) {
   state.type = type;
   document.querySelectorAll('.rate-row button, .other-row button').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+  if (type !== 'normal') {
+    state.tunnels = {};
+    document.querySelectorAll('.tunnels button').forEach(b => b.classList.remove('active'));
+  }
+  updateTunnelAvailability();
   render();
 }
 
+function updateTunnelAvailability() {
+  const disable = state.type !== 'normal';
+  document.querySelectorAll('.tunnels button').forEach(btn => {
+    btn.disabled = disable;
+  });
+}
+
 function toggleTunnel(id, btn) {
+  if (state.type !== 'normal') return;
   const selecting = !state.tunnels[id];
   if (selecting) {
     if (id === 'harbour_single' && state.tunnels['harbour_return']) {
@@ -583,6 +603,7 @@ function resetCurrent() {
   document.querySelectorAll('.tunnels button').forEach(b => b.classList.remove('active'));
   document.getElementById('pets').textContent = '0';
   document.getElementById('luggage').textContent = '0';
+  updateTunnelAvailability();
   render();
 }
 
