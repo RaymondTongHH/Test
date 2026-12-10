@@ -10,15 +10,15 @@
     font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif;
     background: #000;
     margin: 0;
-    padding: 6px;
+    padding: 4px;
     color: #fff;
-    font-size: 14px;
+    font-size: 13px;
   }
-  .card { background: #1c1c1e; border-radius: 12px; padding: 8px; margin-bottom: 6px; }
-  .top-bar { display: flex; gap: 6px; margin-bottom: 6px; }
+  .card { background: #1c1c1e; border-radius: 10px; padding: 6px; margin-bottom: 4px; }
+  .top-bar { display: flex; gap: 4px; margin-bottom: 4px; }
   .clock-btn, .mode-btn, .hist-btn {
-    flex: 1; background: #2c2c2e; border: none; color: white; border-radius: 10px;
-    padding: 10px 4px; font-size: 13px; font-weight: 600; text-align: center; position: relative;
+    flex: 1; background: #2c2c2e; border: none; color: white; border-radius: 8px;
+    padding: 8px 2px; font-size: 12px; font-weight: 600; text-align: center; position: relative;
   }
   .clock-btn.on { background: #30d158; color: black; }
   .clock-btn.off { background: #ff453a; }
@@ -30,72 +30,69 @@
     opacity: 0; cursor: pointer; z-index: 2;
   }
   .display {
-    font-size: 32px; font-weight: bold; text-align: center; padding: 8px;
-    background: #2c2c2e; border-radius: 10px; margin-bottom: 6px; min-height: 50px;
+    font-size: 28px; font-weight: bold; text-align: center; padding: 6px;
+    background: #2c2c2e; border-radius: 8px; margin-bottom: 4px; min-height: 42px;
   }
-  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 6px; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 4px; }
   .keypad button {
-    background: #2c2c2e; color: white; border: none; border-radius: 8px;
-    font-size: 20px; font-weight: 500; padding: 10px 0;
+    background: #2c2c2e; color: white; border: none; border-radius: 6px;
+    font-size: 18px; font-weight: 500; padding: 8px 0;
   }
   .keypad button:active { background: #3a3a3c; }
-  .keypad .func { background: #48484a; font-size: 15px; }
+  .keypad .func { background: #48484a; font-size: 14px; }
   .rate-row, .other-row, .tunnels { 
     display: flex; 
     flex-wrap: wrap; 
-    gap: 5px; 
-    margin-bottom: 6px; 
-    justify-content: space-between;
+    gap: 4px; 
+    margin-bottom: 4px; 
   }
   .rate-row button, .other-row button, .tunnels button, .stepper button, .action-btn, .export-btn, .import-btn {
-    border: none; border-radius: 7px; padding: 9px 4px; font-size: 13px; font-weight: 600;
+    border: none; border-radius: 6px; padding: 7px 2px; font-size: 12px; font-weight: 600;
     background: #2c2c2e; color: white;
   }
-  .rate-row button { flex: 1 1 22%; min-width: 0; font-size: 14px; padding: 11px 2px; }
+  .rate-row button { flex: 1; font-size: 13px; padding: 9px 2px; }
   .rate-row .func { background: #48484a; }
   .other-row button { flex: 1 1 30%; min-width: 0; }
-  .tunnels button { flex: 1 1 45%; min-width: 0; }
+  .tunnels button { flex: 1 1 46%; min-width: 0; }
   .rate-row button.active, .other-row button.active, .tunnels button.active { background: #0a84ff; }
-  .other-row button.deduct.active, .tunnels button.deduct.active { background: #ff453a; }
-  .steppers { display: flex; gap: 6px; margin-bottom: 6px; }
-  .stepper { flex: 1; background: #2c2c2e; border-radius: 8px; padding: 4px; text-align: center; }
-  .stepper .label { font-size: 11px; color: #8e8e93; margin-bottom: 2px; }
-  .stepper .controls { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; font-weight: bold; }
-  .stepper button { width: 32px; height: 32px; border-radius: 6px; font-size: 18px; padding: 0; background: #3a3a3c; }
+  .other-row button.deduct.active { background: #ff453a; }
+  .steppers { display: flex; gap: 4px; margin-bottom: 4px; }
+  .stepper { flex: 1; background: #2c2c2e; border-radius: 6px; padding: 3px; text-align: center; }
+  .stepper .label { font-size: 10px; color: #8e8e93; margin-bottom: 1px; }
+  .stepper .controls { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: bold; }
+  .stepper button { width: 28px; height: 28px; border-radius: 5px; font-size: 16px; padding: 0; background: #3a3a3c; }
   .total {
-    font-size: 36px; font-weight: 800; text-align: center; color: #30d158; margin: 2px 0 6px;
+    font-size: 32px; font-weight: 800; text-align: center; color: #30d158; margin: 2px 0 4px;
   }
-  .total.deduct {
-    color: #ff453a;
-  }
-  .action-btn { background: #0a84ff; width: 100%; font-size: 15px; padding: 10px; }
+  .total.deduct { color: #ff453a; }
+  .action-btn { background: #0a84ff; width: 100%; font-size: 14px; padding: 8px; }
   .action-btn:disabled { background: #3a3a3c; color: #8e8e93; }
-  .income-row { display: flex; gap: 6px; }
-  .income-box { flex: 1; text-align: center; font-size: 14px; font-weight: bold; padding: 8px 4px; background: #2c2c2e; border-radius: 8px; }
+  .income-row { display: flex; gap: 4px; }
+  .income-box { flex: 1; text-align: center; font-size: 13px; font-weight: bold; padding: 6px 2px; background: #2c2c2e; border-radius: 6px; }
   .income-box .amount { color: #30d158; }
-  .work-time { text-align: center; font-size: 14px; font-weight: bold; padding: 8px; background: #2c2c2e; border-radius: 8px; color: #30d158; }
-  .export-row { display: flex; gap: 6px; }
-  .export-btn { flex: 1; background: #30d158; color: black; font-weight: 700; padding: 10px; }
-  .import-btn { flex: 1; background: #ff9f0a; color: black; font-weight: 700; padding: 10px; }
+  .work-time { text-align: center; font-size: 13px; font-weight: bold; padding: 6px; background: #2c2c2e; border-radius: 6px; color: #30d158; }
+  .export-row { display: flex; gap: 4px; }
+  .export-btn { flex: 1; background: #30d158; color: black; font-weight: 700; padding: 8px; }
+  .import-btn { flex: 1; background: #ff9f0a; color: black; font-weight: 700; padding: 8px; }
   .hidden { display: none; }
-  .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 16px; font-weight: bold; }
-  .calendar-header button { background: #2c2c2e; border: none; color: white; border-radius: 6px; padding: 5px 10px; font-size: 14px; }
-  .month-total { text-align: center; color: #30d158; font-size: 14px; margin-bottom: 4px; }
+  .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 15px; font-weight: bold; }
+  .calendar-header button { background: #2c2c2e; border: none; color: white; border-radius: 5px; padding: 4px 8px; font-size: 13px; }
+  .month-total { text-align: center; color: #30d158; font-size: 13px; margin-bottom: 3px; }
   .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
-  .cal-day-name { color: #8e8e93; font-size: 10px; padding: 3px 0; }
-  .cal-day { background: #2c2c2e; border-radius: 5px; padding: 4px 1px; min-height: 48px; font-size: 12px; }
+  .cal-day-name { color: #8e8e93; font-size: 10px; padding: 2px 0; }
+  .cal-day { background: #2c2c2e; border-radius: 4px; padding: 3px 1px; min-height: 42px; font-size: 11px; }
   .cal-day.has-income { background: #1c3a28; }
-  .cal-day .income { font-size: 9px; color: #30d158; margin-top: 1px; }
-  .cal-day .fest { font-size: 8px; color: #ff9f0a; line-height: 1.1; margin-top: 1px; }
+  .cal-day .income { font-size: 8px; color: #30d158; margin-top: 1px; }
+  .cal-day .fest { font-size: 7px; color: #ff9f0a; line-height: 1.1; margin-top: 1px; }
   .cal-day.selected { outline: 2px solid #0a84ff; }
   .cal-day.sunday, .cal-day.holiday { color: #ff453a; font-weight: bold; }
-  .day-records { margin-top: 8px; }
-  .record-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #3a3a3c; font-size: 13px; }
-  .day-summary { background: #2c2c2e; border-radius: 8px; padding: 8px; margin-bottom: 8px; font-size: 13px; line-height: 1.6; }
-  .edit-time-btn { background: #0a84ff; border: none; color: white; border-radius: 6px; padding: 4px 10px; font-size: 12px; margin-top: 4px; }
-  .delete-btn { background: #ff453a; border: none; color: white; border-radius: 4px; padding: 2px 6px; font-size: 10px; }
+  .day-records { margin-top: 6px; }
+  .record-item { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #3a3a3c; font-size: 12px; }
+  .day-summary { background: #2c2c2e; border-radius: 6px; padding: 6px; margin-bottom: 6px; font-size: 12px; line-height: 1.5; }
+  .edit-time-btn { background: #0a84ff; border: none; color: white; border-radius: 5px; padding: 3px 8px; font-size: 11px; margin-top: 3px; }
+  .delete-btn { background: #ff453a; border: none; color: white; border-radius: 4px; padding: 2px 5px; font-size: 10px; }
   #importFile { display: none; }
-  .back-btn { background: none; border: none; color: #0a84ff; font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+  .back-btn { background: none; border: none; color: #0a84ff; font-size: 14px; font-weight: 500; margin-bottom: 4px; }
 </style>
 </head>
 <body>
@@ -788,7 +785,7 @@ function renderDayRecords() {
       const sign = r.total >= 0 ? '$' : '-$';
       html += `<div class="record-item">
         <div>
-          <div style="font-size:12px;color:#8e8e93">${r.time}</div>
+          <div style="font-size:11px;color:#8e8e93">${r.time}</div>
           <div>${r.rateText}  ${sign}${Math.abs(r.total).toFixed(1)}</div>
         </div>
         <button class="delete-btn" onclick="deleteRecord(${r.id})">刪除</button>
