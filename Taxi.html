@@ -6,7 +6,6 @@
 <title>的士收費計算機</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif;
     background: #000;
@@ -14,11 +13,7 @@
     padding: 4px;
     color: #fff;
     font-size: 13px;
-    display: flex;
-    flex-direction: column;
-    min-height: 100%;
   }
-  #main { flex: 1; display: flex; flex-direction: column; }
   .card { background: #1c1c1e; border-radius: 10px; padding: 6px; margin-bottom: 4px; }
   .top-bar { display: flex; gap: 4px; margin-bottom: 4px; }
   .clock-btn, .mode-btn, .hist-btn {
@@ -373,7 +368,7 @@ function setRate(rate, type, btn) {
   state.type = type;
   document.querySelectorAll('.rate-row button, .other-row button').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  if (type !== 'normal') {
+  if (type !== 'normal' && type !== 'deduct_other') {
     state.tunnels = {};
     document.querySelectorAll('.tunnels button').forEach(b => b.classList.remove('active'));
   }
@@ -382,14 +377,14 @@ function setRate(rate, type, btn) {
 }
 
 function updateTunnelAvailability() {
-  const disable = state.type !== 'normal';
+  const disable = state.type !== 'normal' && state.type !== 'deduct_other';
   document.querySelectorAll('.tunnels button').forEach(btn => {
     btn.disabled = disable;
   });
 }
 
 function toggleTunnel(id, btn) {
-  if (state.type !== 'normal') return;
+  if (state.type !== 'normal' && state.type !== 'deduct_other') return;
   const selecting = !state.tunnels[id];
   if (selecting) {
     if (id === 'harbour_single' && state.tunnels['harbour_return']) {
@@ -458,6 +453,13 @@ function getRateText() {
 }
 
 function getHistoryRateText() {
+  if (state.type === 'deduct_other') {
+    const selected = TUNNELS.filter(t => state.tunnels[t.id]);
+    if (selected.length > 0) {
+      return selected.map(t => `吉車${t.name} -$${t.displayFee}`).join(' + ');
+    }
+    return '扣減其他';
+  }
   let text = getRateText();
   if (state.tunnels['harbour_return']) {
     text += ' + $25過海隧道（來回）';
