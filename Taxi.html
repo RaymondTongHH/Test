@@ -423,6 +423,17 @@ function isDeduction() {
 
 function calcCollected() {
   if (state.type === 'empty_cross') return -25;
+
+  if (state.type === 'deduct_other') {
+    let tunnelDeduct = 0;
+    TUNNELS.forEach(t => {
+      if (state.tunnels[t.id]) tunnelDeduct += t.displayFee;
+    });
+    const meter = parseFloat(state.meterStr) || 0;
+    const extras = state.pets * 5 + state.luggage * 6;
+    return -(Math.abs(meter * state.rate) + tunnelDeduct + extras);
+  }
+
   const meter = parseFloat(state.meterStr) || 0;
   const discounted = meter * state.rate;
   let displayTunnel = 0;
@@ -437,6 +448,17 @@ function calcCollected() {
 
 function calcIncome() {
   if (state.type === 'empty_cross') return -25;
+
+  if (state.type === 'deduct_other') {
+    let tunnelDeduct = 0;
+    TUNNELS.forEach(t => {
+      if (state.tunnels[t.id]) tunnelDeduct += t.displayFee;
+    });
+    const meter = parseFloat(state.meterStr) || 0;
+    const extras = state.pets * 5 + state.luggage * 6;
+    return -(Math.abs(meter * state.rate) + tunnelDeduct + extras);
+  }
+
   const meter = parseFloat(state.meterStr) || 0;
   const discounted = meter * state.rate;
   let incomeTunnel = 0;
