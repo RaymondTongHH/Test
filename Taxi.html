@@ -279,7 +279,7 @@ const HK_HOLIDAYS = new Set([
   '2030-05-01','2030-05-10','2030-06-05','2030-07-01','2030-09-12','2030-10-01','2030-10-04','2030-12-25','2030-12-26'
 ]);
 
-let state = { meterStr: '0', rate: 1, type: 'normal', tunnels: {}, pets: 0, luggage: 0 };
+let state = { meterStr: '0', fareMeterStr: '0', rate: 1, type: 'normal', tunnels: {}, pets: 0, luggage: 0, tips: 0, tipsActive: false };
 let mode = 'realtime';
 let pastDate = localStorage.getItem('lastPastDate') || new Date().toISOString().slice(0, 10);
 let records = JSON.parse(localStorage.getItem('taxiRecords') || '[]');
@@ -299,6 +299,11 @@ function init() {
     btn.onclick = () => toggleTunnel(t.id, btn);
     container.appendChild(btn);
   });
+  const tipsBtn = document.createElement('button');
+  tipsBtn.textContent = '貼士';
+  tipsBtn.id = 'tipsBtn';
+  tipsBtn.onclick = toggleTips;
+  container.appendChild(tipsBtn);
   updatePastButtonText();
   updateClockUI();
   updateDisplay();
@@ -348,13 +353,26 @@ function updatePastButtonText() {
 }
 
 function inputDigit(d) {
-  if (d === '.') {
-    if (state.meterStr.includes('.')) return;
-    if (state.meterStr === '0') state.meterStr = '0.';
-    else state.meterStr += '.';
+  if (state.tipsActive) {
+    if (d === '.') {
+      if (state.meterStr.includes('.')) return;
+      if (state.meterStr === '0') state.meterStr = '0.';
+      else state.meterStr += '.';
+    } else {
+      if (state.meterStr === '0') state.meterStr = d;
+      else state.meterStr += d;
+    }
+    state.tips = parseFloat(state.meterStr) || 0;
   } else {
-    if (state.meterStr === '0') state.meterStr = d;
-    else state.meterStr += d;
+    if (d === '.') {
+      if (state.meterStr.includes('.')) return;
+      if (state.meterStr === '0') state.meterStr = '0.';
+      else state.meterStr += '.';
+    } else {
+      if (state.meterStr === '0') state.meterStr = d;
+      else state.meterStr += d;
+    }
+    state.fareMeterStr = state.meterStr;
   }
   updateDisplay();
   render();
@@ -363,22 +381,31 @@ function inputDigit(d) {
 function backspace() {
   state.meterStr = state.meterStr.slice(0, -1);
   if (state.meterStr === '' || state.meterStr === '.') state.meterStr = '0';
+  if (state.tipsActive) {
+    state.tips = parseFloat(state.meterStr) || 0;
+  } else {
+    state.fareMeterStr = state.meterStr;
+  }
   updateDisplay();
   render();
 }
 
 function clearInput() {
   state.meterStr = '0';
+  state.fareMeterStr = '0';
   state.rate = 1;
   state.type = 'normal';
   state.tunnels = {};
   state.pets = 0;
   state.luggage = 0;
+  state.tips = 0;
+  state.tipsActive = false;
   updateDisplay();
   document.querySelectorAll('.rate-row button, .other-row button').forEach((b, i) => {
     b.classList.toggle('active', i === 0);
   });
   document.querySelectorAll('.tunnels button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tipsBtn').classList.remove('active');
   document.getElementById('pets').textContent = '0';
   document.getElementById('luggage').textContent = '0';
   updateTunnelAvailability();
@@ -396,7 +423,10 @@ function setRate(rate, type, btn) {
   btn.classList.add('active');
   if (type !== 'normal' && type !== 'deduct_other') {
     state.tunnels = {};
+    state.tips = 0;
+    state.tipsActive = false;
     document.querySelectorAll('.tunnels button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tipsBtn').classList.remove('active');
   }
   updateTunnelAvailability();
   render();
@@ -407,6 +437,7 @@ function updateTunnelAvailability() {
   document.querySelectorAll('.tunnels button').forEach(btn => {
     btn.disabled = disable;
   });
+  document.getElementById('tipsBtn').disabled = disable;
 }
 
 function toggleTunnel(id, btn) {
@@ -427,6 +458,21 @@ function toggleTunnel(id, btn) {
   render();
 }
 
+function toggleTips() {
+  if (state.type !== 'normal' && state.type !== 'deduct_other') return;
+  if (!state.tipsActive) {
+    state.fareMeterStr = state.meterStr;
+    state.tipsActive = true;
+    state.meterStr = state.tips > 0 ? state.tips.toString() : '0';
+  } else {
+    state.tipsActive = false;
+    state.meterStr = state.fareMeterStr;
+  }
+  document.getElementById('tipsBtn').classList.toggle('active', state.tipsActive);
+  updateDisplay();
+  render();
+}
+
 function changeCount(type, delta) {
   state[type] = Math.max(0, state[type] + delta);
   document.getElementById(type).textContent = state[type];
@@ -440,24 +486,23 @@ function isDeduction() {
 function calcCollected() {
   if (state.type === 'empty_cross') return -25;
 
+  const meter = parseFloat(state.fareMeterStr) || 0;
   if (state.type === 'deduct_other') {
     let tunnelDeduct = 0;
     TUNNELS.forEach(t => {
       if (state.tunnels[t.id]) tunnelDeduct += t.displayFee;
     });
-    const meter = parseFloat(state.meterStr) || 0;
     const extras = state.pets * 5 + state.luggage * 6;
-    return -(Math.abs(meter * state.rate) + tunnelDeduct + extras);
+    return -(Math.abs(meter * state.rate) + tunnelDeduct + extras + state.tips);
   }
 
-  const meter = parseFloat(state.meterStr) || 0;
   const discounted = meter * state.rate;
   let displayTunnel = 0;
   TUNNELS.forEach(t => {
     if (state.tunnels[t.id]) displayTunnel += t.displayFee;
   });
   const extras = state.pets * 5 + state.luggage * 6;
-  let total = discounted + displayTunnel + extras;
+  let total = discounted + displayTunnel + extras + state.tips;
   if (isDeduction()) total = -Math.abs(total);
   return total;
 }
@@ -465,24 +510,23 @@ function calcCollected() {
 function calcIncome() {
   if (state.type === 'empty_cross') return -25;
 
+  const meter = parseFloat(state.fareMeterStr) || 0;
   if (state.type === 'deduct_other') {
     let tunnelDeduct = 0;
     TUNNELS.forEach(t => {
       if (state.tunnels[t.id]) tunnelDeduct += t.displayFee;
     });
-    const meter = parseFloat(state.meterStr) || 0;
     const extras = state.pets * 5 + state.luggage * 6;
-    return -(Math.abs(meter * state.rate) + tunnelDeduct + extras);
+    return -(Math.abs(meter * state.rate) + tunnelDeduct + extras + state.tips);
   }
 
-  const meter = parseFloat(state.meterStr) || 0;
   const discounted = meter * state.rate;
   let incomeTunnel = 0;
   TUNNELS.forEach(t => {
     if (state.tunnels[t.id]) incomeTunnel += t.incomeFee;
   });
   const extras = state.pets * 5 + state.luggage * 6;
-  let total = discounted + incomeTunnel + extras;
+  let total = discounted + incomeTunnel + extras + state.tips;
   if (isDeduction()) total = -Math.abs(total);
   return total;
 }
@@ -503,14 +547,16 @@ function getRateText() {
 function getHistoryRateText() {
   if (state.type === 'deduct_other') {
     const selected = TUNNELS.filter(t => state.tunnels[t.id]);
-    if (selected.length > 0) {
-      return selected.map(t => `吉車${t.name} -$${t.displayFee}`).join(' + ');
-    }
-    return '扣減其他';
+    let text = selected.length > 0 ? selected.map(t => `吉車${t.name} -$${t.displayFee}`).join(' + ') : '扣減其他';
+    if (state.tips > 0) text += ` + $${state.tips.toFixed(0)} 貼士`;
+    return text;
   }
   let text = getRateText();
   if (state.tunnels['harbour_return']) {
     text += ' + $25過海隧道（來回）';
+  }
+  if (state.tips > 0) {
+    text += ` + $${state.tips.toFixed(0)} 貼士`;
   }
   return text;
 }
@@ -600,15 +646,22 @@ function updateShiftTotal() {
   document.getElementById('shiftTotal').textContent = (sum >= 0 ? '$' : '-$') + Math.abs(sum).toFixed(1);
 }
 
+function getLocalDateString(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 function getRecordDate() {
   if (mode === 'past') return pastDate;
   const now = new Date();
   if (now.getHours() < 4) {
     const yesterday = new Date(now);
     yesterday.setDate(yesterday.getDate() - 1);
-    return yesterday.toISOString().slice(0, 10);
+    return getLocalDateString(yesterday);
   }
-  return now.toISOString().slice(0, 10);
+  return getLocalDateString(now);
 }
 
 function addRecord() {
@@ -632,11 +685,12 @@ function addRecord() {
     isPast: isPast,
     date: recordDate,
     time: recordTime,
-    meter: parseFloat(state.meterStr) || 0,
+    meter: parseFloat(state.fareMeterStr) || 0,
     rate: state.rate,
     type: state.type,
     total: income,
-    rateText: getHistoryRateText()
+    rateText: getHistoryRateText(),
+    tips: state.tips
   };
   records.push(record);
   localStorage.setItem('taxiRecords', JSON.stringify(records));
@@ -645,12 +699,13 @@ function addRecord() {
 }
 
 function resetCurrent() {
-  state = { meterStr: '0', rate: 1, type: 'normal', tunnels: {}, pets: 0, luggage: 0 };
+  state = { meterStr: '0', fareMeterStr: '0', rate: 1, type: 'normal', tunnels: {}, pets: 0, luggage: 0, tips: 0, tipsActive: false };
   updateDisplay();
   document.querySelectorAll('.rate-row button, .other-row button').forEach((b, i) => {
     b.classList.toggle('active', i === 0);
   });
   document.querySelectorAll('.tunnels button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tipsBtn').classList.remove('active');
   document.getElementById('pets').textContent = '0';
   document.getElementById('luggage').textContent = '0';
   updateTunnelAvailability();
@@ -733,8 +788,8 @@ function getWeekRange(dateStr) {
   const end = new Date(start);
   end.setDate(start.getDate() + 6);
   return {
-    start: start.toISOString().slice(0, 10),
-    end: end.toISOString().slice(0, 10)
+    start: getLocalDateString(start),
+    end: getLocalDateString(end)
   };
 }
 
