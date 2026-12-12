@@ -607,7 +607,7 @@ function toggleClock() {
     if (!confirm('確認打卡收工？')) return;
     const end = Date.now();
     const durationMs = end - clockInTimestamp;
-    const startDate = new Date(clockInTimestamp).toISOString().slice(0, 10);
+    const startDate = getShiftDate(new Date(clockInTimestamp));
     shifts.push({ date: startDate, start: clockInTimestamp, end, durationMs });
     localStorage.setItem('taxiShifts', JSON.stringify(shifts));
     clockInTimestamp = null;
@@ -620,6 +620,15 @@ function toggleClock() {
   updateClockUI();
   updateShiftTotal();
   updateWorkTimeDisplay();
+}
+
+function getShiftDate(date) {
+  if (date.getHours() < 4) {
+    const yesterday = new Date(date);
+    yesterday.setDate(yesterday.getDate() - 1);
+    return getLocalDateString(yesterday);
+  }
+  return getLocalDateString(date);
 }
 
 function updateClockUI() {
